@@ -1,7 +1,7 @@
 import { existsSync, promises as fsp } from "node:fs"
 import { dirname, isAbsolute, relative, resolve as pathResolve } from "node:path"
 import { createConsola } from "consola"
-import { type ProxifiedModule, generateCode } from "magicast"
+import { type ProxifiedModule, generateCode, parseModule } from "magicast"
 import { transform } from "esbuild"
 
 const GENERATED_TEXT =
@@ -26,6 +26,7 @@ export interface GeneratedHandler {
   method: LowercaseSupportedMethod
   route: string
   handler: string
+  changed: boolean
 }
 
 export const logger = createConsola({
@@ -109,12 +110,26 @@ function insertBeforeExtension(filePath: string, insertion: string) {
   return `${filePath.slice(0, lastDotIndex)}.${insertion}${filePath.slice(lastDotIndex)}`
 }
 
-async function writeFile(file: ProxifiedModule<any>, destination: string) {
+async function writeFile(file: ProxifiedModule<any>, destination: string): Promise<boolean> {
   const { code } = generateCode(file)
   const shaked = await transform(code, { treeShaking: true, loader: "ts" })
+  const nextContent = `${GENERATED_TEXT}${shaked.code}`
   if (!existsSync(dirname(destination))) await fsp.mkdir(dirname(destination), { recursive: true })
-  await fsp.writeFile(destination, GENERATED_TEXT)
-  await fsp.appendFile(destination, shaked.code)
+  if (existsSync(destination) && (await fsp.readFile(destination, "utf8")) === nextContent) {
+    return false
+  }
+  await fsp.writeFile(destination, nextContent)
+  return true
+}
+
+function isolateHandlerExport(sourceCode: string, exportName: string): ProxifiedModule<any> {
+  const parsed = parseModule(sourceCode)
+  parsed.exports.default = parsed.exports[exportName]
+  for (const method of SupportedMethods) {
+    if (parsed.exports[method]) delete parsed.exports[method]
+  }
+  if (parsed.exports.loader) delete parsed.exports.loader
+  return parsed
 }
 
 export async function writeHandlers(
@@ -122,19 +137,21 @@ export async function writeHandlers(
   path: string,
   baseDirectory: string,
 ): Promise<GeneratedHandler[]> {
-  const writeMethodHandler = async (method: SupportedMethod): Promise<GeneratedHandler> => {
-    const lowercaseMethod = method.toLowerCase() as LowercaseSupportedMethod
-    const destination = insertBeforeExtension(path, lowercaseMethod)
-    file.exports.default = file.exports[method]
-    delete file.exports[method]
-    await writeFile(file, destination)
-    return { method: lowercaseMethod, route: getRoute(path, baseDirectory), handler: destination }
-  }
+  const { code: originalCode } = generateCode(file)
   const handlers: GeneratedHandler[] = []
+
   for (const method of SupportedMethods) {
     if (file.exports[method]) {
-      const handler = await writeMethodHandler(method)
-      handlers.push(handler)
+      const lowercaseMethod = method.toLowerCase() as LowercaseSupportedMethod
+      const destination = insertBeforeExtension(path, lowercaseMethod)
+      const isolated = isolateHandlerExport(originalCode, method)
+      const changed = await writeFile(isolated, destination)
+      handlers.push({
+        method: lowercaseMethod,
+        route: getRoute(path, baseDirectory),
+        handler: destination,
+        changed,
+      })
     }
   }
 
@@ -142,10 +159,9 @@ export async function writeHandlers(
   if (file.exports.loader) {
     const route = getLoaderRoute(path, baseDirectory)
     const destination = getLoaderDestination(path, baseDirectory)
-    file.exports.default = file.exports.loader
-    delete file.exports.loader
-    await writeFile(file, destination)
-    handlers.push({ method: "get", route, handler: destination })
+    const isolated = isolateHandlerExport(originalCode, "loader")
+    const changed = await writeFile(isolated, destination)
+    handlers.push({ method: "get", route, handler: destination, changed })
   }
 
   return handlers

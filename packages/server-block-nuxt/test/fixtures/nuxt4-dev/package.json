@@ -1,0 +1,10 @@
+{
+  "name": "nuxt4-dev-fixture",
+  "private": true,
+  "type": "module",
+  "dependencies": {
+    "@hebilicious/server-block-nuxt": "workspace:*",
+    "nuxt": "catalog:nuxt-module",
+    "vue": "catalog:nuxt-module"
+  }
+}

@@ -40,6 +40,15 @@
   "peerDependenciesMeta": {
     "@hebilicious/sfc-server-volar": {
       "optional": true
+    },
+    "h3": {
+      "optional": true
+    },
+    "nitropack": {
+      "optional": true
+    },
+    "vite": {
+      "optional": true
     }
   },
   "dependencies": {
@@ -54,7 +63,6 @@
     "@nuxt/module-builder": "catalog:nuxt-module",
     "@nuxt/test-utils": "catalog:nuxt-module",
     "@types/node": "catalog:nuxt-module",
-    "nitropack": "^2.14.0",
     "nuxt": "catalog:nuxt-module",
     "tsdown": "catalog:nuxt-module",
     "typescript": "catalog:nuxt-module",
