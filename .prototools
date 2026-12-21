@@ -1,0 +1,13 @@
+proto = "0.65.0"
+moon = "2.6.10"
+node = "26.15.1"
+pnpm = "12.30.1"
+kazix = "0.6.4"
+
+[plugins.tools]
+kazix = "https://raw.githubusercontent.com/Hebilicious/kazix/v0.6.4/proto/kazix.toml"
+
+[settings]
+detect-strategy = "prefer-prototools"
+auto-install = true
+telemetry = false

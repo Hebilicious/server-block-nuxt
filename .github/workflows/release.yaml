@@ -1,45 +1,46 @@
-name: Release
+name: Publish to npm
 
 on:
   push:
-    tags:
-      - "v*"
+    tags: ["v*"]
 
 permissions:
-  id-token: write
-  contents: write
+  contents: read
+
+concurrency:
+  group: npm-${{ github.ref }}
+  cancel-in-progress: false
 
 jobs:
-  release:
+  publish:
     runs-on: ubuntu-latest
+    permissions:
+      contents: read
+      id-token: write
     steps:
-      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
           fetch-depth: 0
-
-      - name: Install pnpm
-        uses: pnpm/action-setup@v6
-
-      - name: Set node
-        uses: actions/setup-node@v7
+      - uses: moonrepo/setup-toolchain@966619d7b96f9e64b8b672ae3e1f70dc3aeb6dfc # v0.6.5
         with:
-          node-version: 26.13.0
-          cache: pnpm
-          registry-url: "https://registry.npmjs.org"
-
-      - run: npx changelogithub
-        continue-on-error: false
-        env:
-          GITHUB_TOKEN: ${{secrets.GITHUB_TOKEN}}
-
-      - name: Install Dependencies
-        run: pnpm i
-
-      - name: PNPM build
-        run: pnpm run build
-
-      - name: Publish to NPM
-        run: pnpm -r publish --access public --no-git-checks
-        env:
-          NODE_AUTH_TOKEN: ${{secrets.NPM_TOKEN}}
-          NPM_CONFIG_PROVENANCE: true
+          auto-install: true
+      - name: Verify release tag
+        run: |
+          for pkg in packages/extract-sfc-block packages/sfc-server-volar packages/server-block-nuxt; do
+            version=$(node -p "require('./${pkg}/package.json').version")
+            test "$GITHUB_REF_NAME" = "v$version"
+          done
+      - run: pnpm install --frozen-lockfile
+      - run: moon run app:verify
+      - name: Pack and publish packages with npm trusted publishing
+        run: |
+          for pkg in packages/extract-sfc-block packages/sfc-server-volar packages/server-block-nuxt; do
+            name=$(node -p "require('./${pkg}/package.json').name")
+            version=$(node -p "require('./${pkg}/package.json').version")
+            if npm view "${name}@${version}" version >/dev/null 2>&1; then
+              echo "${name}@${version} is already published on npm; skipping"
+              continue
+            fi
+            tarball="$RUNNER_TEMP/$(basename "$pkg").tgz"
+            (cd "$pkg" && pnpm pack --out "$tarball" && npm publish "$tarball" --access public --provenance)
+          done

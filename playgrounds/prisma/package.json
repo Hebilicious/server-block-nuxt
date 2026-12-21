@@ -12,16 +12,15 @@
     "@prisma/client": "^7.10.0"
   },
   "devDependencies": {
-    "@hebilicious/server-block-nuxt": "latest",
-    "@hebilicious/sfc-server-volar": "latest",
-    "@nuxt/devtools": "latest",
-    "@types/node": "^26.6.6",
-    "esno": "^4.8.0",
-    "nuxt": "^3.9.3",
+    "@hebilicious/server-block-nuxt": "workspace:*",
+    "@hebilicious/sfc-server-volar": "workspace:*",
+    "@nuxt/devtools": "catalog:nuxt-module",
+    "@types/node": "catalog:nuxt-module",
+    "nuxt": "catalog:nuxt-module",
     "prisma": "^7.10.0"
   },
   "prisma": {
-    "seed": "esno prisma/seed.ts",
+    "seed": "node prisma/seed.ts",
     "schema": "./prisma/schema.prisma"
   }
 }

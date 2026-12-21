@@ -8,8 +8,9 @@
     "preview": "nuxt preview"
   },
   "devDependencies": {
-    "@hebilicious/sfc-server-volar": "latest",
-    "@nuxt/devtools": "^3.2.4",
-    "nuxt": "latest"
+    "@hebilicious/server-block-nuxt": "workspace:*",
+    "@hebilicious/sfc-server-volar": "workspace:*",
+    "@nuxt/devtools": "catalog:nuxt-module",
+    "nuxt": "catalog:nuxt-module"
   }
 }

@@ -1,0 +1,10 @@
+{
+  "summary": "Modernize workspace to Moon, Proto, Oxlint/Oxfmt, tsdown, and Kazix",
+  "kind": "internal",
+  "changes": {
+    "extract-sfc-block": "patch",
+    "server-block-nuxt": "patch",
+    "sfc-server-volar": "patch",
+    "tooling": "patch"
+  }
+}

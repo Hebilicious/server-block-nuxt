@@ -2,6 +2,7 @@
   "name": "@hebilicious/extract-sfc-block",
   "type": "module",
   "version": "0.3.4",
+  "description": "Extract custom blocks from Vue SFC files",
   "author": {
     "name": "Hebilicious",
     "email": "xsh4k3@gmail.com",
@@ -11,40 +12,39 @@
   "repository": "Hebilicious/server-block-nuxt",
   "exports": {
     ".": {
-      "require": {
-        "types": "./dist/index.d.cts",
-        "default": "./dist/index.cjs"
-      },
       "import": {
         "types": "./dist/index.d.mts",
         "default": "./dist/index.mjs"
       },
-      "types": "./dist/index.d.ts",
-      "default": "./dist/index.mjs"
+      "require": {
+        "types": "./dist/index.d.cts",
+        "default": "./dist/index.cjs"
+      }
     }
   },
   "main": "./dist/index.cjs",
   "module": "./dist/index.mjs",
-  "types": "./dist/index.d.ts",
+  "types": "./dist/index.d.mts",
   "files": [
-    "dist",
-    "*.d.ts",
-    "*.cjs",
-    "*.mjs"
+    "dist"
   ],
-  "scripts": {
-    "stub": "unbuild --stub",
-    "dts": "esno scripts/dts.ts",
-    "build": "unbuild && pnpm run dts"
-  },
   "dependencies": {
-    "@vitejs/plugin-vue": "^5.2.1",
-    "@vue/shared": "^3.4.15",
-    "consola": "^3.2.3"
+    "@vue/shared": "^3.5.48",
+    "consola": "^3.4.2"
   },
   "devDependencies": {
-    "unplugin": "^3.3.0",
-    "vite": "^6.2.2",
-    "vue": "^3.4.15"
+    "@types/node": "catalog:nuxt-module",
+    "tsdown": "catalog:nuxt-module",
+    "typescript": "catalog:nuxt-module",
+    "vite": "catalog:nuxt-module",
+    "vite-plus": "catalog:nuxt-module",
+    "vitest": "catalog:nuxt-module",
+    "vue": "catalog:nuxt-module"
+  },
+  "publishConfig": {
+    "access": "public"
+  },
+  "engines": {
+    "node": "^20.19.0 || >=22.12.0"
   }
 }
