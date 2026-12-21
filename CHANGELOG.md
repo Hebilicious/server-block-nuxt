@@ -1,3 +1,9 @@
+## 0.3.5 (2026-12-21)
+
+### Internal
+
+- Modernize workspace to Moon, Proto, Oxlint/Oxfmt, tsdown, and Kazix
+
 ## [0.3.4](https://github.com/Hebilicious/server-block-nuxt/compare/v0.3.3...v0.3.4) (2023-08-08)
 
 
@@ -472,6 +478,3 @@
 * add playground ([15aee7e](https://github.com/Hebilicious/server-block-nuxt/commit/15aee7e2da9522b4fa72db28503b4c5c55fe72f2))
 * add server-block-nuxt module ([2e72790](https://github.com/Hebilicious/server-block-nuxt/commit/2e72790447616599687ceaf211cd122990a4c725))
 * add volar plugin ([c9bfbd5](https://github.com/Hebilicious/server-block-nuxt/commit/c9bfbd5ff604aaa9dba3221d1a2f604d2d287b76))
-
-
-
