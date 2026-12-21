@@ -1,0 +1,11 @@
+{
+  "name": "nuxt4-nitro-v3-fixture",
+  "private": true,
+  "type": "module",
+  "dependencies": {
+    "@hebilicious/server-block-nuxt": "workspace:*",
+    "nitro": "3.0.261211-rc",
+    "nuxt": "catalog:nuxt-module",
+    "vue": "catalog:nuxt-module"
+  }
+}

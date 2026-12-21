@@ -1,12 +1,22 @@
 import path from "node:path"
-import { existsSync, mkdirSync, writeFileSync } from "node:fs"
 
 import type { PluginOption, ResolvedConfig } from "vite"
 import type { SFCBlock } from "vue/compiler-sfc"
 
 import createCache from "./cache"
-import type { PluginConfig } from "./utils"
-import { GENERATED_TEXT, getExtractionInfo, logger, parseVueRequest, pluginName } from "./utils"
+import type { ExtractionResult, PluginConfig } from "./utils"
+import {
+  extractBlockFromFile,
+  extractBlocksFromDir,
+  getExtractionInfo,
+  logger,
+  parseVueRequest,
+  pluginName,
+  writeExtractedBlock,
+} from "./utils"
+
+export { extractBlockFromFile, extractBlocksFromDir }
+export type { ExtractionResult, PluginConfig }
 
 export default function vueExtractSFCServer(pluginConfig: PluginConfig): PluginOption {
   const findBlockType = (block: SFCBlock) => block.type === pluginConfig.blockType
@@ -32,15 +42,8 @@ export default function vueExtractSFCServer(pluginConfig: PluginConfig): PluginO
       const extractBlock = sfc.customBlocks.find(findBlockType)
       if (extractBlock) {
         logger.info(`Extracting block @ ${filename}`)
-        const { outputDirectory, outputPath } = getExtractionInfo(
-          config.root,
-          filename,
-          pluginConfig,
-          extractBlock,
-        )
-        if (outputDirectory && !existsSync(outputDirectory)) mkdirSync(outputDirectory, { recursive: true })
-        if (outputPath) {
-          writeFileSync(outputPath, `${GENERATED_TEXT}${extractBlock.content}`)
+        const { outputPath } = getExtractionInfo(config.root, filename, pluginConfig, extractBlock)
+        if (outputPath && writeExtractedBlock(outputPath, extractBlock.content)) {
           logger.success("Generated file: ", outputPath)
         }
       }
@@ -68,8 +71,10 @@ export default function vueExtractSFCServer(pluginConfig: PluginConfig): PluginO
         const { outputPath } = getExtractionInfo(config.root, file, pluginConfig, extractBlock)
         if (outputPath) {
           const newSFC = cache.updateCodeSFC(file, await read())
-          writeFileSync(outputPath, `${GENERATED_TEXT}${newSFC.customBlocks.find(findBlockType)?.content}`)
-          logger.success("Updated file", outputPath)
+          const nextBlock = newSFC.customBlocks.find(findBlockType)
+          if (nextBlock && writeExtractedBlock(outputPath, nextBlock.content)) {
+            logger.success("Updated file", outputPath)
+          }
           const mainModule = server.moduleGraph.getModuleById(file)
           if (mainModule) {
             serverModules.add(mainModule)

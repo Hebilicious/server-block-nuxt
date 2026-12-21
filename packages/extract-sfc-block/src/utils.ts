@@ -1,8 +1,10 @@
+import fs from "node:fs"
 import path from "node:path"
 import type { SFCBlock } from "vue/compiler-sfc"
 
 import { createConsola } from "consola"
 import { camelize, capitalize } from "@vue/shared"
+import { resolveCompiler } from "./cache"
 
 export interface PluginConfig {
   output: string
@@ -22,6 +24,12 @@ export interface VueQuery {
   scoped?: boolean
   id?: string
   name?: string
+}
+
+export interface ExtractionResult {
+  outputDirectory: string | null
+  outputPath: string | null
+  changed: boolean
 }
 
 export const pluginName = "extract-sfc-block" as const
@@ -102,4 +110,72 @@ export function getExtractionInfo(root: string, file: string, pluginOptions: Plu
     outputDirectory: outputPath ? path.dirname(outputPath) : null,
     outputPath,
   }
+}
+
+export function writeExtractedBlock(outputPath: string, content: string): boolean {
+  const nextContent = `${GENERATED_TEXT}${content}`
+  const outputDirectory = path.dirname(outputPath)
+  if (!fs.existsSync(outputDirectory)) {
+    fs.mkdirSync(outputDirectory, { recursive: true })
+  }
+  if (fs.existsSync(outputPath) && fs.readFileSync(outputPath, "utf8") === nextContent) {
+    return false
+  }
+  fs.writeFileSync(outputPath, nextContent)
+  return true
+}
+
+export function extractBlockFromFile(
+  root: string,
+  file: string,
+  pluginOptions: PluginConfig,
+): ExtractionResult {
+  const filename = path.isAbsolute(file) ? file : path.resolve(root, file)
+  if (!filename.endsWith(".vue") || !fs.existsSync(filename)) {
+    return { outputDirectory: null, outputPath: null, changed: false }
+  }
+  const compiler = resolveCompiler(root)
+  const source = fs.readFileSync(filename, "utf8")
+  const { descriptor, errors } = compiler.parse(source, { filename })
+  if (errors.length > 0) throw errors[0]
+
+  const extractBlock = descriptor.customBlocks.find((block) => block.type === pluginOptions.blockType)
+  if (!extractBlock) {
+    return { outputDirectory: null, outputPath: null, changed: false }
+  }
+
+  const { outputDirectory, outputPath } = getExtractionInfo(root, filename, pluginOptions, extractBlock)
+  if (!outputPath) {
+    return { outputDirectory: null, outputPath: null, changed: false }
+  }
+
+  const changed = writeExtractedBlock(outputPath, extractBlock.content)
+  if (changed) {
+    logger.success("Generated file: ", outputPath)
+  }
+  return { outputDirectory, outputPath, changed }
+}
+
+export function extractBlocksFromDir(
+  root: string,
+  dir: string,
+  pluginOptions: PluginConfig,
+): ExtractionResult[] {
+  const resolvedDir = path.isAbsolute(dir) ? dir : path.resolve(root, dir)
+  if (!fs.existsSync(resolvedDir)) return []
+
+  const results: ExtractionResult[] = []
+  const walk = (currentDir: string) => {
+    for (const entry of fs.readdirSync(currentDir, { withFileTypes: true })) {
+      const fullPath = path.resolve(currentDir, entry.name)
+      if (entry.isDirectory()) {
+        walk(fullPath)
+      } else if (entry.name.endsWith(".vue")) {
+        const result = extractBlockFromFile(root, fullPath, pluginOptions)
+        if (result.outputPath) results.push(result)
+      }
+    }
+  }
+  walk(resolvedDir)
+  return results
 }
