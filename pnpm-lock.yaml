@@ -351,6 +351,18 @@ importers:
         specifier: catalog:nuxt-module
         version: 3.5.48(typescript@6.0.3)
 
+  packages/server-block-nuxt/test/fixtures/nuxt4:
+    dependencies:
+      '@hebilicious/server-block-nuxt':
+        specifier: workspace:*
+        version: link:../../..
+      nuxt:
+        specifier: catalog:nuxt-module
+        version: 4.7.1(1ad41731ffb8c9027c7ef2f5d34bad15)
+      vue:
+        specifier: catalog:nuxt-module
+        version: 3.5.48(typescript@6.0.3)
+
   packages/sfc-server-volar:
     devDependencies:
       '@types/node':

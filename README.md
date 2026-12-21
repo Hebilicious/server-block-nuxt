@@ -118,7 +118,20 @@ A `server/.generated/not-api/this/is/cool.get.ts` get handler will be generated.
 
 **Why no `defineServerProps` or loaders ?**
 
-You can combine this with another library such as https://github.com/Hebilicious/form-actions-nuxt if you want to use form actions and loaders.
+You can combine this with another library such as https://github.com/Hebilicious/form-actions-nuxt if you want to use form actions and loaders. When using both modules together, list `@hebilicious/server-block-nuxt` before `@hebilicious/form-actions-nuxt` in `modules` (older versions cleared `server/.generated/.loader` when registered after `form-actions-nuxt`):
+
+```ts
+export default defineNuxtConfig({
+  modules: [
+    "@hebilicious/server-block-nuxt",
+    "@hebilicious/form-actions-nuxt"
+  ]
+})
+```
+
+**Does it work with Nuxt 4?**
+
+Yes. Both Nuxt 3 (`pages/`) and Nuxt 4 (`app/pages/`) are supported; generated handlers are written to `server/.generated/` at the project's server directory.
 
 **Should I commit the generated files to my repository?**
 No. A `.gitignore` file will be generated for you.
