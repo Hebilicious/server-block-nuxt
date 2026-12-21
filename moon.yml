@@ -1,0 +1,52 @@
+language: typescript
+layer: automation
+
+tasks:
+  verify:
+    command: noop
+    deps:
+      - app:format-check
+      - extract-sfc-block:lint
+      - extract-sfc-block:typecheck
+      - extract-sfc-block:build
+      - extract-sfc-block:test
+      - sfc-server-volar:lint
+      - sfc-server-volar:typecheck
+      - sfc-server-volar:build
+      - server-block-nuxt:lint
+      - server-block-nuxt:typecheck
+      - server-block-nuxt:test
+
+  format:
+    command: oxfmt
+    args:
+      - "--write"
+      - "*.config.ts"
+      - "packages/extract-sfc-block/src"
+      - "packages/extract-sfc-block/test"
+      - "packages/extract-sfc-block/*.config.ts"
+      - "packages/sfc-server-volar/src"
+      - "packages/sfc-server-volar/*.config.ts"
+      - "packages/server-block-nuxt/src"
+      - "packages/server-block-nuxt/scripts"
+      - "packages/server-block-nuxt/test"
+      - "packages/server-block-nuxt/*.config.ts"
+    options:
+      cache: false
+
+  format-check:
+    command: oxfmt
+    args:
+      - "--check"
+      - "*.config.ts"
+      - "packages/extract-sfc-block/src"
+      - "packages/extract-sfc-block/test"
+      - "packages/extract-sfc-block/*.config.ts"
+      - "packages/sfc-server-volar/src"
+      - "packages/sfc-server-volar/*.config.ts"
+      - "packages/server-block-nuxt/src"
+      - "packages/server-block-nuxt/scripts"
+      - "packages/server-block-nuxt/test"
+      - "packages/server-block-nuxt/*.config.ts"
+    options:
+      cache: false

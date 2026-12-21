@@ -1,8 +1,11 @@
 node_modules
 dist
 .nuxt
-.eslintcache
+.output
 .vitepress/cache
 .vitepress/dist
-.turbo
-.output
+.tmp
+.worktrees
+.moon/cache
+.moon/docker
+server/.generated

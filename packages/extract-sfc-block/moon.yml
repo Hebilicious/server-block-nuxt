@@ -1,0 +1,37 @@
+language: typescript
+layer: library
+
+toolchains:
+  default: [javascript, node, pnpm]
+
+fileGroups:
+  sources:
+    - "src/**/*"
+    - "package.json"
+    - "tsconfig.json"
+    - "tsdown.config.ts"
+  tests:
+    - "test/**/*"
+    - "vitest.config.ts"
+
+tasks:
+  build:
+    command: tsdown
+    inputs: ["@group(sources)"]
+    outputs: ["dist/**/*"]
+
+  lint:
+    command: oxlint
+    args: ["--deny-warnings", "src", "test", "tsdown.config.ts", "vitest.config.ts"]
+    inputs: ["@group(sources)", "@group(tests)"]
+
+  typecheck:
+    command: tsc
+    args: ["--noEmit"]
+    inputs: ["@group(sources)", "@group(tests)"]
+
+  test:
+    command: vp
+    args: [test, run]
+    deps: [build]
+    inputs: ["@group(sources)", "@group(tests)"]

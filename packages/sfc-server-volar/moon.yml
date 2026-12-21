@@ -1,0 +1,28 @@
+language: typescript
+layer: library
+
+toolchains:
+  default: [javascript, node, pnpm]
+
+fileGroups:
+  sources:
+    - "src/**/*"
+    - "package.json"
+    - "tsconfig.json"
+    - "tsdown.config.ts"
+
+tasks:
+  build:
+    command: tsdown
+    inputs: ["@group(sources)"]
+    outputs: ["dist/**/*"]
+
+  lint:
+    command: oxlint
+    args: ["--deny-warnings", "src", "tsdown.config.ts"]
+    inputs: ["@group(sources)"]
+
+  typecheck:
+    command: tsc
+    args: ["--noEmit"]
+    inputs: ["@group(sources)"]

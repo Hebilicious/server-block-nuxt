@@ -2,6 +2,7 @@
   "name": "@hebilicious/server-block-nuxt",
   "type": "module",
   "version": "0.3.4",
+  "description": "Use <server> tags in your Nuxt page components",
   "author": {
     "name": "Hebilicious",
     "email": "xsh4k3@gmail.com",
@@ -11,53 +12,62 @@
   "repository": "Hebilicious/server-block-nuxt",
   "exports": {
     ".": {
-      "require": {
-        "types": "./dist/module.d.cts",
-        "default": "./dist/module.cjs"
-      },
       "import": {
-        "types": "./dist/module.d.mts",
+        "types": "./dist/types.d.mts",
         "default": "./dist/module.mjs"
       },
-      "types": "./dist/module.d.ts",
-      "default": "./dist/module.mjs"
-    }
+      "require": {
+        "types": "./require.d.cts",
+        "default": "./require.cjs"
+      }
+    },
+    "./*": "./*"
   },
-  "main": "./dist/module.cjs",
-  "module": "./dist/module.mjs",
-  "types": "./dist/types.d.ts",
+  "main": "./dist/module.mjs",
+  "types": "./dist/types.d.mts",
   "files": [
     "dist",
-    "*.d.ts",
-    "*.cjs",
-    "*.mjs"
+    "require.cjs",
+    "require.d.cts"
   ],
-  "scripts": {
-    "stub": "unbuild --stub",
-    "dts": "esno scripts/dts.ts",
-    "readme": "esno scripts/readme.ts",
-    "postbuild": "pnpm dts && pnpm readme",
-    "build:module": "nuxt-build-module",
-    "build": "rimraf dist && pnpm build:module && pnpm postbuild",
-    "postinstall": "nuxi prepare",
-    "dev": "nuxi dev"
-  },
   "peerDependencies": {
-    "@hebilicious/sfc-server-volar": "latest",
+    "@hebilicious/sfc-server-volar": "*",
     "h3": "*",
     "nitropack": "*",
-    "nuxt": "*",
+    "nuxt": ">=3.0.0",
     "vite": "*"
   },
+  "peerDependenciesMeta": {
+    "@hebilicious/sfc-server-volar": {
+      "optional": true
+    }
+  },
   "dependencies": {
-    "@hebilicious/extract-sfc-block": "latest",
-    "@nuxt/kit": "3.9.3",
-    "consola": "^3.2.3",
-    "defu": "^6.1.4",
-    "esbuild": "^0.25.0",
-    "magicast": "^0.3.3"
+    "@hebilicious/extract-sfc-block": "workspace:*",
+    "@nuxt/kit": "^4.7.1",
+    "consola": "^3.4.2",
+    "defu": "^6.1.7",
+    "esbuild": "^0.28.2",
+    "magicast": "^0.5.5"
   },
   "devDependencies": {
-    "@nuxt/module-builder": "^1.0.4"
+    "@nuxt/module-builder": "catalog:nuxt-module",
+    "@nuxt/test-utils": "catalog:nuxt-module",
+    "@types/node": "catalog:nuxt-module",
+    "nitropack": "^2.14.0",
+    "nuxt": "catalog:nuxt-module",
+    "tsdown": "catalog:nuxt-module",
+    "typescript": "catalog:nuxt-module",
+    "vite": "catalog:nuxt-module",
+    "vite-plus": "catalog:nuxt-module",
+    "vitest": "catalog:nuxt-module",
+    "vue": "catalog:nuxt-module",
+    "vue-tsc": "catalog:nuxt-module"
+  },
+  "publishConfig": {
+    "access": "public"
+  },
+  "engines": {
+    "node": "^20.19.0 || >=22.12.0"
   }
 }

@@ -21,13 +21,13 @@ const plugin: VueLanguagePlugin = () => {
                 diagnostic: true,
                 rename: true,
                 completion: true,
-                semanticTokens: true
-              }
+                semanticTokens: true,
+              },
             ])
           }
         }
       }
-    }
+    },
   }
 }
 

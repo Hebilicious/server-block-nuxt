@@ -13,15 +13,11 @@ export default function createCache(config: ResolvedConfig) {
   return {
     getSFC(filename: string) {
       if (!sfcCache.has(filename)) {
-        const { descriptor, errors } = compiler.parse(
-          fs.readFileSync(filename, "utf8").toString(),
-          {
-            filename,
-            sourceMap:
-              config.command === "build" ? !!config.build.sourcemap : true,
-            sourceRoot: config.root
-          }
-        )
+        const { descriptor, errors } = compiler.parse(fs.readFileSync(filename, "utf8").toString(), {
+          filename,
+          sourceMap: config.command === "build" ? !!config.build.sourcemap : true,
+          sourceRoot: config.root,
+        })
         if (errors.length > 0) throw errors[0]
         sfcCache.set(filename, descriptor)
       }
@@ -35,7 +31,7 @@ export default function createCache(config: ResolvedConfig) {
     },
     hasFile(filename: string) {
       return sfcCache.has(filename)
-    }
+    },
   }
 }
 
@@ -46,9 +42,9 @@ export function resolveCompiler(root: string): CompilerSfc {
   const compiler = tryResolveCompiler(root) || tryResolveCompiler()
   if (!compiler) {
     throw new Error(
-      "Failed to resolve vue/compiler-sfc.\n"
-        + "@vitejs/plugin-vue requires vue (>=3.2.25) "
-        + "to be present in the dependency tree."
+      "Failed to resolve vue/compiler-sfc.\n" +
+        "@vitejs/plugin-vue requires vue (>=3.2.25) " +
+        "to be present in the dependency tree.",
     )
   }
 
@@ -58,18 +54,14 @@ export function resolveCompiler(root: string): CompilerSfc {
 function tryResolveCompiler(root?: string) {
   const vueMeta = tryRequire("vue/package.json", root)
   // make sure to check the version is 3+ since 2.7 now also has vue/compiler-sfc
-  if (vueMeta && vueMeta.version.split(".")[0] >= 3)
-    return tryRequire("vue/compiler-sfc", root)
+  if (vueMeta && vueMeta.version.split(".")[0] >= 3) return tryRequire("vue/compiler-sfc", root)
 }
 
 const _require = createRequire(import.meta.url)
 function tryRequire(id: string, from?: string) {
   try {
-    return from
-      ? _require(_require.resolve(id, { paths: [from] }))
-      : _require(id)
-  }
-  catch {
+    return from ? _require(_require.resolve(id, { paths: [from] })) : _require(id)
+  } catch {
     // ignore
   }
 }

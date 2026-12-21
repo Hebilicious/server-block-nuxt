@@ -1,7 +1,0 @@
-{
-  "name": "basic-fixture",
-  "private": true,
-  "dependencies": {
-    "nuxt": "3.6.5"
-  }
-}

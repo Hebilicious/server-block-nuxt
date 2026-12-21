@@ -29,15 +29,19 @@ export default function vueExtractSFCServer(pluginConfig: PluginConfig): PluginO
       const match = id.match(/^(.*)\/([^/]+)\.vue$/)
       if (!match) return
       let filename = id
-      if (!filename.startsWith(config.root))
-        filename = path.resolve(config.root, filename)
+      if (!filename.startsWith(config.root)) filename = path.resolve(config.root, filename)
 
       const sfc = cache.getSFC(filename)
       const extractBlock = sfc.customBlocks.find(findBlockType)
       if (extractBlock) {
         logger.info(`Extracting block @ ${filename}`)
         // logger.info(extractBlock.content)
-        const { outputDirectory, outputPath } = getExtractionInfo(config.root, filename, pluginConfig, extractBlock)
+        const { outputDirectory, outputPath } = getExtractionInfo(
+          config.root,
+          filename,
+          pluginConfig,
+          extractBlock,
+        )
         if (outputDirectory && !existsSync(outputDirectory)) mkdirSync(outputDirectory, { recursive: true })
         if (outputPath) {
           writeFileSync(outputPath, `${GENERATED_TEXT}${extractBlock.content}`)
@@ -52,7 +56,7 @@ export default function vueExtractSFCServer(pluginConfig: PluginConfig): PluginO
         logger.info(`Transforming "${pluginConfig.blockType}" block...`)
         return {
           code: "export default {}",
-          map: { mappings: "" }
+          map: { mappings: "" },
         }
       }
     },
@@ -61,9 +65,7 @@ export default function vueExtractSFCServer(pluginConfig: PluginConfig): PluginO
       if (!cache.hasFile(file)) return modules
 
       logger.info("Cache hit !", file)
-      const serverModules = new Set(
-        modules.filter(m => m.url.includes(`&type=${pluginConfig.blockType}&`))
-      )
+      const serverModules = new Set(modules.filter((m) => m.url.includes(`&type=${pluginConfig.blockType}&`)))
       const sfc = cache.getSFC(file)
       const extractBlock = sfc.customBlocks.find(findBlockType)
       if (extractBlock) {
@@ -80,6 +82,6 @@ export default function vueExtractSFCServer(pluginConfig: PluginConfig): PluginO
         }
         return [...serverModules]
       }
-    }
+    },
   }
 }

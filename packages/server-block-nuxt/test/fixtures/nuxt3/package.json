@@ -1,0 +1,9 @@
+{
+  "name": "nuxt3-fixture",
+  "private": true,
+  "dependencies": {
+    "@hebilicious/server-block-nuxt": "workspace:*",
+    "nuxt": "3.21.11",
+    "vue": "catalog:nuxt-module"
+  }
+}

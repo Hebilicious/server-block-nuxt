@@ -1,0 +1,25 @@
+projects:
+  sources:
+    app: "."
+    extract-sfc-block: "packages/extract-sfc-block"
+    sfc-server-volar: "packages/sfc-server-volar"
+    server-block-nuxt: "packages/server-block-nuxt"
+defaultProject: app
+telemetry: false
+versionConstraint: ">=2.5.0 <3.0.0"
+
+vcs:
+  defaultBranch: main
+
+hasher:
+  walkStrategy: glob
+  ignorePatterns:
+    - "**/node_modules/**"
+    - "**/.nuxt/**"
+    - "**/.output/**"
+    - "**/dist/**"
+    - ".tmp/**"
+    - ".worktrees/**"
+
+pipeline:
+  installDependencies: [javascript]

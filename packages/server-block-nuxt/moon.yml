@@ -1,0 +1,47 @@
+language: typescript
+layer: library
+tags: [nuxt-module]
+
+toolchains:
+  default: [javascript, node, pnpm]
+
+fileGroups:
+  sources:
+    - "src/**/*"
+    - "package.json"
+    - "tsconfig*.json"
+    - "tsdown.config.ts"
+  tests:
+    - "test/**/*"
+    - "vitest.config.ts"
+
+tasks:
+  prepare:
+    command: nuxt-module-build
+    args: [prepare]
+    deps: ["extract-sfc-block:build"]
+    inputs: ["@group(sources)"]
+    outputs: [".nuxt/**/*"]
+
+  build:
+    script: "tsdown && node scripts/readme.ts"
+    deps: [prepare]
+    inputs: ["@group(sources)", "scripts/readme.ts", "/README.md"]
+    outputs: ["dist/**/*", "README.md"]
+
+  lint:
+    command: oxlint
+    args: ["--deny-warnings", "src", "scripts", "test", "tsdown.config.ts", "vitest.config.ts"]
+    inputs: ["@group(sources)", "@group(tests)", "scripts/**/*"]
+
+  typecheck:
+    command: vue-tsc
+    args: ["-b", "--noEmit"]
+    deps: [prepare]
+    inputs: ["@group(sources)", "@group(tests)"]
+
+  test:
+    command: vp
+    args: [test, run]
+    deps: [build]
+    inputs: ["@group(sources)", "@group(tests)"]

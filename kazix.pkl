@@ -1,0 +1,78 @@
+amends "package://pkg.pkl-lang.org/github.com/Hebilicious/kazix/kazix@0.6.4#/Kazix.pkl"
+
+packages {
+  ["server-block-nuxt"] = (module.npmPackage("packages/server-block-nuxt")) {
+    displayName = "@hebilicious/server-block-nuxt"
+    changelog = "CHANGELOG.md"
+    dependsOn { "extract-sfc-block" }
+    paths {
+      "packages/server-block-nuxt/**"
+      "README.md"
+    }
+  }
+  ["extract-sfc-block"] = (module.npmPackage("packages/extract-sfc-block")) {
+    displayName = "@hebilicious/extract-sfc-block"
+    changelog = "CHANGELOG.md"
+    paths {
+      "packages/extract-sfc-block/**"
+    }
+  }
+  ["sfc-server-volar"] = (module.npmPackage("packages/sfc-server-volar")) {
+    displayName = "@hebilicious/sfc-server-volar"
+    changelog = "CHANGELOG.md"
+    paths {
+      "packages/sfc-server-volar/**"
+    }
+  }
+  ["tooling"] = module.toolingPackage(new Listing {
+    ".github/**"
+    ".agents/**"
+    ".claude/**"
+    ".moon/**"
+    ".vscode/**"
+    ".editorconfig"
+    ".eslintrc"
+    ".gitignore"
+    ".npmrc"
+    ".prototools"
+    "AGENTS.md"
+    "CODEOWNERS"
+    "LICENSE"
+    "kazix.pkl"
+    "moon.yml"
+    "oxfmt.config.ts"
+    "oxlint.config.ts"
+    "package.json"
+    "pnpm-lock.yaml"
+    "pnpm-workspace.yaml"
+    "renovate.json"
+    "taze.config.ts"
+    "tsconfig.json"
+    "turbo.json"
+    "docs/**"
+    "playgrounds/**"
+    "test/**"
+  })
+}
+
+groups {
+  ["server-block-nuxt"] {
+    mode = "fixed"
+    packages {
+      "server-block-nuxt"
+      "extract-sfc-block"
+      "sfc-server-volar"
+    }
+    tag = "v{version}"
+    replacePackageTags = true
+  }
+}
+
+release {
+  mode = "deterministic"
+}
+
+app {
+  webhookReleasePr = true
+  oidcToken = false
+}

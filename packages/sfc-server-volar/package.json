@@ -2,6 +2,7 @@
   "name": "@hebilicious/sfc-server-volar",
   "type": "module",
   "version": "0.3.4",
+  "description": "Volar plugin for SFC <server> blocks",
   "author": {
     "name": "Hebilicious",
     "email": "xsh4k3@gmail.com",
@@ -11,33 +12,32 @@
   "repository": "Hebilicious/server-block-nuxt",
   "exports": {
     ".": {
-      "require": {
-        "types": "./dist/index.d.cts",
-        "default": "./dist/index.cjs"
-      },
       "import": {
         "types": "./dist/index.d.mts",
         "default": "./dist/index.mjs"
       },
-      "types": "./dist/index.d.ts",
-      "default": "./dist/index.mjs"
+      "require": {
+        "types": "./dist/index.d.cts",
+        "default": "./dist/index.cjs"
+      }
     }
   },
   "main": "./dist/index.cjs",
   "module": "./dist/index.mjs",
-  "types": "./dist/index.d.ts",
+  "types": "./dist/index.d.mts",
   "files": [
-    "dist",
-    "*.d.ts",
-    "*.cjs",
-    "*.mjs"
+    "dist"
   ],
-  "scripts": {
-    "stub": "unbuild --stub",
-    "dts": "esno scripts/dts.ts",
-    "build": "unbuild && pnpm run dts"
-  },
   "devDependencies": {
-    "@vue/language-core": "^1.8.27"
+    "@types/node": "catalog:nuxt-module",
+    "@vue/language-core": "^1.8.27",
+    "tsdown": "catalog:nuxt-module",
+    "typescript": "catalog:nuxt-module"
+  },
+  "publishConfig": {
+    "access": "public"
+  },
+  "engines": {
+    "node": "^20.19.0 || >=22.12.0"
   }
 }

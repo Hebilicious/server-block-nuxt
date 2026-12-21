@@ -1,5 +1,30 @@
 {
   "extends": [
     "github>Hebilicious/renovate-config"
+  ],
+  "packageRules": [
+    {
+      "matchDepTypes": [
+        "peerDependencies"
+      ],
+      "rangeStrategy": "widen"
+    },
+    {
+      "description": "Keep TypeScript on 6.x until @nuxt/module-builder and vue-tsc support TypeScript 7",
+      "matchPackageNames": [
+        "typescript"
+      ],
+      "allowedVersions": "<7"
+    },
+    {
+      "description": "Keep @vue/language-core on 1.x for Volar v1 plugin compatibility",
+      "matchFileNames": [
+        "packages/sfc-server-volar/package.json"
+      ],
+      "matchPackageNames": [
+        "@vue/language-core"
+      ],
+      "allowedVersions": "<2"
+    }
   ]
 }
