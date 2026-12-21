@@ -1,9 +1,0 @@
-{
-  "summary": "Remove runtime nitropack import for Nitro v3 compatibility, fix nuxt dev route loading and HMR reload, and isolate multi-method handler exports",
-  "kind": "fix",
-  "changes": {
-    "extract-sfc-block": "patch",
-    "server-block-nuxt": "patch",
-    "tooling": "patch"
-  }
-}
