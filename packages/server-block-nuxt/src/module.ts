@@ -1,14 +1,23 @@
-/* eslint-disable @typescript-eslint/prefer-ts-expect-error */
 import { existsSync, promises as fsp } from "node:fs"
 import { resolve as pathResolve } from "node:path"
 import { addPlugin, addVitePlugin, createResolver, defineNuxtModule, useNitro } from "@nuxt/kit"
 import ExtractSFCBlock from "@hebilicious/extract-sfc-block"
 
 import { loadFile } from "magicast"
-import { type NitroEventHandler, writeTypes } from "nitropack"
-import { SupportedMethods, getRoute, logger, makePathShortener, writeHandlers } from "./utils.ts"
+import { type Nitro, type NitroEventHandler, writeTypes } from "nitropack"
+import {
+  SupportedMethods,
+  getRoute,
+  isPathInside,
+  logger,
+  makePathShortener,
+  normalizeWatchPath,
+  prepareGeneratedDirectory,
+  writeHandlers,
+} from "./utils.ts"
 
 async function* walkFiles(dir: string): AsyncGenerator<string> {
+  if (!existsSync(dir)) return
   const entries = await fsp.readdir(dir, { withFileTypes: true })
   for (const entry of entries) {
     const res = pathResolve(dir, entry.name)
@@ -19,40 +28,35 @@ async function* walkFiles(dir: string): AsyncGenerator<string> {
 
 const name = "server-block"
 
-const serverOutput = "server/.generated" as const
-
 export default defineNuxtModule({
   meta: {
     name,
     compatibility: { nuxt: ">=3.0.0" },
   },
-  async setup(userOptions, nuxt) {
+  async setup(_userOptions, nuxt) {
     const { resolve } = createResolver(import.meta.url)
-    const shortened = makePathShortener(nuxt.options.srcDir)
+    const serverDir = nuxt.options.serverDir || pathResolve(nuxt.options.rootDir, "server")
+    const serverGeneratedDirectoryPath = pathResolve(serverDir, ".generated")
+    const loaderDirectoryPath = pathResolve(serverGeneratedDirectoryPath, ".loader")
+    const pagesDirectoryPath = pathResolve(nuxt.options.srcDir, nuxt.options.dir?.pages || "pages")
+    const shortened = makePathShortener(nuxt.options.rootDir)
 
     logger.info(`Adding ${name} module...`)
 
-    // 0. Create directories and .gitignore
-    const serverGeneratedDirectoryPath = resolve(nuxt.options.srcDir, "server/.generated")
-    if (existsSync(serverGeneratedDirectoryPath))
-      await fsp.rm(serverGeneratedDirectoryPath, { recursive: true })
-    await fsp.mkdir(serverGeneratedDirectoryPath, { recursive: true })
-    await fsp.writeFile(`${serverGeneratedDirectoryPath}/.gitignore`, "*")
+    // 0. Create directories and .gitignore while preserving `.loader` for form-actions-nuxt
+    await prepareGeneratedDirectory(serverGeneratedDirectoryPath)
 
     // 1. Add Volar plugin
     nuxt.options.typescript.tsConfig ||= {}
-    // @ts-ignore TSconfig is wrong
     nuxt.options.typescript.tsConfig.vueCompilerOptions ||= {}
-    // @ts-ignore TSconfig is wrong
     nuxt.options.typescript.tsConfig.vueCompilerOptions.plugins ||= []
-    // @ts-ignore TSconfig is wrong
     nuxt.options.typescript.tsConfig.vueCompilerOptions.plugins.push("@hebilicious/sfc-server-volar")
 
     // 2. Add vite extract-sfc-block plugin
     addVitePlugin(
       ExtractSFCBlock({
-        output: serverOutput,
-        sourceDir: "pages",
+        output: serverGeneratedDirectoryPath,
+        sourceDir: pagesDirectoryPath,
         blockType: "server",
         defaultPath: "api",
       }) as Parameters<typeof addVitePlugin>[0],
@@ -60,46 +64,61 @@ export default defineNuxtModule({
 
     const allHandlers = new Map<string, NitroEventHandler>()
 
-    const addHandlers = async (path: string, event?: string) => {
-      if (!existsSync(path)) return // Return early if the path doesn't exist.
-      if (path.includes(serverOutput)) {
-        if (!path.endsWith(".ts")) return // skip non-ts files
-        if (path.includes("server/.generated/.loader")) return // skip files in .loader
-        if (SupportedMethods.map((m) => `.${m.toLowerCase()}.ts`).some((s) => path.includes(s))) return // skip .[method].ts
-        logger.info(`[update] '@${event}'`, shortened(path))
-        const route = getRoute(path) // This will throw if there's no generated handlers.
-        const file = await loadFile(path)
-        if (file) {
-          logger.info(`[update]: Adding new handler(s) @${route}`)
-          const handlers = await writeHandlers(file, path, serverGeneratedDirectoryPath)
-          for (const handler of handlers) {
-            logger.success(
-              `[update] Wrote ${handler.method} handler @${handler.route} : ${shortened(handler.handler)}`,
-            )
-            allHandlers.set(handler.handler, handler)
-            if (useNitro().options.handlers.find((h) => h.handler === handler.handler)) continue
-            useNitro().options.handlers.push({ ...handler, lazy: true })
-          }
+    const addHandlers = async (rawPath: string, event?: string, nitroInstance?: Nitro) => {
+      const filePath = pathResolve(rawPath)
+      if (!existsSync(filePath)) return
+      if (!isPathInside(filePath, serverGeneratedDirectoryPath)) return
+      if (!filePath.endsWith(".ts")) return
+      if (isPathInside(filePath, loaderDirectoryPath)) return
+      if (SupportedMethods.map((m) => `.${m.toLowerCase()}.ts`).some((s) => filePath.endsWith(s))) return
+
+      const nitro = nitroInstance ?? useNitro()
+      logger.info(`[update] '@${event}'`, shortened(filePath))
+      const route = getRoute(filePath, serverGeneratedDirectoryPath)
+      const file = await loadFile(filePath)
+      if (file) {
+        logger.info(`[update]: Adding new handler(s) @${route}`)
+        const handlers = await writeHandlers(file, filePath, serverGeneratedDirectoryPath)
+        for (const handler of handlers) {
+          logger.success(
+            `[update] Wrote ${handler.method} handler @${handler.route} : ${shortened(handler.handler)}`,
+          )
+          allHandlers.set(handler.handler, handler)
+          if (nitro.options.handlers.find((h) => h.handler === handler.handler)) continue
+          nitro.options.handlers.push({ ...handler, lazy: true })
         }
-        // await useNuxt().hooks.callHookParallel("app:data:refresh") @todo find a way to refresh data here
-        await writeTypes(useNitro()) // Write Nitro handler types for useFetch
-        logger.info(
-          "[update]: Nitro Handlers \n",
-          useNitro().options.handlers.map((h) => h.route),
-        )
+      }
+      await writeTypes(nitro)
+      logger.info(
+        "[update]: Nitro Handlers \n",
+        nitro.options.handlers.map((h) => h.route),
+      )
+    }
+
+    const scanGeneratedHandlers = async (event: string, nitro?: Nitro) => {
+      for await (const generatedPath of walkFiles(serverGeneratedDirectoryPath)) {
+        await addHandlers(generatedPath, event, nitro)
       }
     }
 
-    // 3.Add handlers on build.
+    // 3. Register handlers before build and before Nitro builds (after Vite extraction)
     nuxt.hook("build:before", async () => {
-      for await (const loaderPath of walkFiles(serverGeneratedDirectoryPath))
-        await addHandlers(loaderPath, "build:before")
+      await scanGeneratedHandlers("build:before")
     })
 
-    // 4.Watch directories, split handlers and add them to Nitro/Nuxt
-    nuxt.hook("builder:watch", async (event, path) => {
+    nuxt.hook("nitro:build:before", async (nitro) => {
+      await scanGeneratedHandlers("nitro:build:before", nitro as Nitro)
+    })
+
+    // 4. Watch directories, split handlers and add them to Nitro/Nuxt
+    nuxt.hook("builder:watch", async (event, watchPath) => {
       try {
-        await addHandlers(path, event)
+        const resolvedPath = normalizeWatchPath(watchPath, {
+          srcDir: nuxt.options.srcDir,
+          rootDir: nuxt.options.rootDir,
+          serverGeneratedDir: serverGeneratedDirectoryPath,
+        })
+        await addHandlers(resolvedPath, event)
       } catch (error) {
         logger.error(`error while handling '${event}'`, error)
       }

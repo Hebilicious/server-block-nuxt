@@ -66,9 +66,18 @@ export function parseVueRequest(id: string): { filename: string; query: VueQuery
   }
 }
 
-// For a [name].vue file, returns name
-function extractVueFileName(str: string, dir: string) {
-  return str.startsWith(dir) ? str.split(dir)[1].slice(0, -4) : null
+function normalizePosix(filePath: string) {
+  return filePath.replaceAll("\\", "/")
+}
+
+// For a [name].vue file inside dir, returns the relative path without ".vue"
+function extractVueFileName(file: string, dir: string) {
+  const relativePath = path.relative(dir, file)
+  if (!relativePath || relativePath.startsWith("..") || path.isAbsolute(relativePath)) {
+    return null
+  }
+  const normalized = normalizePosix(relativePath)
+  return normalized.endsWith(".vue") ? normalized.slice(0, -4) : null
 }
 
 function removeLeadingAndTrailingSlash(str: string) {
@@ -80,12 +89,15 @@ function removeLeadingAndTrailingSlash(str: string) {
 export function getExtractionInfo(root: string, file: string, pluginOptions: PluginConfig, sfc: SFCBlock) {
   const { output, sourceDir, defaultPath } = pluginOptions
   const directoryPath = path.resolve(root, output)
-  const sourceDirectory = `${root}/${sourceDir}/`
-  const nameAndPath =
-    typeof sfc.attrs.path === "string"
-      ? removeLeadingAndTrailingSlash(sfc.attrs.path)
-      : `${defaultPath ? `${defaultPath}/` : ""}${extractVueFileName(file, sourceDirectory)}`
-  const outputPath = nameAndPath ? `${directoryPath}/${nameAndPath}.${sfc.lang ?? "ts"}` : null
+  const sourceDirectory = path.resolve(root, sourceDir)
+  let nameAndPath: string | null
+  if (typeof sfc.attrs.path === "string") {
+    nameAndPath = removeLeadingAndTrailingSlash(sfc.attrs.path)
+  } else {
+    const vueFileName = extractVueFileName(file, sourceDirectory)
+    nameAndPath = vueFileName ? `${defaultPath ? `${defaultPath}/` : ""}${vueFileName}` : null
+  }
+  const outputPath = nameAndPath ? path.resolve(directoryPath, `${nameAndPath}.${sfc.lang ?? "ts"}`) : null
   return {
     outputDirectory: outputPath ? path.dirname(outputPath) : null,
     outputPath,

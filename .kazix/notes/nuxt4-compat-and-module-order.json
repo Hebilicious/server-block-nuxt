@@ -1,0 +1,9 @@
+{
+  "summary": "Support Nuxt 4 serverDir/pages layout, normalize builder:watch paths, and preserve .loader directory across module order",
+  "kind": "fix",
+  "changes": {
+    "extract-sfc-block": "patch",
+    "server-block-nuxt": "patch",
+    "tooling": "patch"
+  }
+}

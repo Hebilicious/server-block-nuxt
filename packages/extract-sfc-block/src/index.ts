@@ -16,26 +16,22 @@ export default function vueExtractSFCServer(pluginConfig: PluginConfig): PluginO
     name: `vite:${pluginName}`,
 
     configResolved(resolvedConfig) {
-      // logger.info("Resolved config !")
       config = resolvedConfig
     },
 
     buildStart() {
-      // logger.info("Starting build")
       cache = createCache(config)
     },
     load(id) {
       // Only match vue files
-      const match = id.match(/^(.*)\/([^/]+)\.vue$/)
+      const match = id.match(/^(.*)[/\\]([^/\\]+)\.vue$/)
       if (!match) return
-      let filename = id
-      if (!filename.startsWith(config.root)) filename = path.resolve(config.root, filename)
+      const filename = path.isAbsolute(id) ? id : path.resolve(config.root, id)
 
       const sfc = cache.getSFC(filename)
       const extractBlock = sfc.customBlocks.find(findBlockType)
       if (extractBlock) {
         logger.info(`Extracting block @ ${filename}`)
-        // logger.info(extractBlock.content)
         const { outputDirectory, outputPath } = getExtractionInfo(
           config.root,
           filename,

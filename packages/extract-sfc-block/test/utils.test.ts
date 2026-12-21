@@ -11,7 +11,7 @@ describe("extract-sfc-block utils", () => {
     expect(parsed.query.index).toBe(0)
   })
 
-  it("computes extraction paths for page components and custom paths", () => {
+  it("computes extraction paths for Nuxt 3 pages and custom paths", () => {
     const block = { type: "server", content: "", attrs: {}, lang: "ts" } as unknown as SFCBlock
     const info = getExtractionInfo(
       "/project",
@@ -34,5 +34,38 @@ describe("extract-sfc-block utils", () => {
       customBlock,
     )
     expect(customInfo.outputPath).toBe("/project/server/.generated/custom/hello.ts")
+  })
+
+  it("supports Nuxt 4 app/pages sourceDir and root server/.generated output", () => {
+    const block = { type: "server", content: "", attrs: {}, lang: "ts" } as unknown as SFCBlock
+    const info = getExtractionInfo(
+      "/project",
+      "/project/app/pages/nested/message.vue",
+      {
+        output: "/project/server/.generated",
+        sourceDir: "/project/app/pages",
+        blockType: "server",
+        defaultPath: "api",
+      },
+      block,
+    )
+    expect(info.outputPath).toBe("/project/server/.generated/api/nested/message.ts")
+  })
+
+  it("returns null outputPath for files outside sourceDir without a custom path", () => {
+    const block = { type: "server", content: "", attrs: {}, lang: "ts" } as unknown as SFCBlock
+    const info = getExtractionInfo(
+      "/project",
+      "/project/app/components/Card.vue",
+      {
+        output: "/project/server/.generated",
+        sourceDir: "/project/app/pages",
+        blockType: "server",
+        defaultPath: "api",
+      },
+      block,
+    )
+    expect(info.outputPath).toBeNull()
+    expect(info.outputDirectory).toBeNull()
   })
 })
