@@ -9,7 +9,7 @@
     "prisma": "nuxt prepare && npx prisma migrate dev --name init && npx prisma db seed"
   },
   "dependencies": {
-    "@prisma/client": "^7.10.0"
+    "@prisma/client": "^7.10.1"
   },
   "devDependencies": {
     "@hebilicious/server-block-nuxt": "workspace:*",
@@ -17,7 +17,7 @@
     "@nuxt/devtools": "catalog:nuxt-module",
     "@types/node": "catalog:nuxt-module",
     "nuxt": "catalog:nuxt-module",
-    "prisma": "^7.10.0"
+    "prisma": "^7.10.1"
   },
   "prisma": {
     "seed": "node prisma/seed.ts",
