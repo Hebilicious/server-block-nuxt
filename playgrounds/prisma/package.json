@@ -1,14 +1,16 @@
 {
   "name": "prisma-playground",
   "private": true,
+  "type": "module",
   "scripts": {
     "build": "nuxt build",
     "dev": "nuxt dev",
     "generate": "nuxt generate",
-    "preview": "nuxt preview",
-    "prisma": "nuxt prepare && npx prisma migrate dev --name init && npx prisma db seed"
+    "preview": "node --env-file=.env .output/server/index.mjs",
+    "prisma": "nuxt prepare && prisma generate && prisma migrate dev && prisma db seed"
   },
   "dependencies": {
+    "@prisma/adapter-libsql": "^7.10.1",
     "@prisma/client": "^7.10.1"
   },
   "devDependencies": {
@@ -18,9 +20,5 @@
     "@types/node": "catalog:nuxt-module",
     "nuxt": "catalog:nuxt-module",
     "prisma": "^7.10.1"
-  },
-  "prisma": {
-    "seed": "node prisma/seed.ts",
-    "schema": "./prisma/schema.prisma"
   }
 }
