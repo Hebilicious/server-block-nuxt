@@ -228,9 +228,9 @@ catalogs:
       version: 3.4.4
 
 overrides:
-  '@mapbox/node-pre-gyp>tar': ^8.0.2
-  '@prisma/config>effect': ^3.22.1
-  prisma>mysql2: ^3.25.0
+  '@mapbox/node-pre-gyp>tar': ^8.1.10
+  '@prisma/config>effect': ^3.22.6
+  prisma>mysql2: ^3.27.0
 
 importers:
 
