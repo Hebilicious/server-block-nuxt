@@ -25,7 +25,7 @@ catalogs:
 # Patched versions for dev-only transitive dependencies whose parents still pin vulnerable releases.
 overrides:
   "@mapbox/node-pre-gyp>tar": ^8.1.10
-  "@prisma/config>effect": ^3.22.6
+  "@prisma/config>effect": ^4.2.1
   "prisma>mysql2": ^3.27.0
 
 allowBuilds:
