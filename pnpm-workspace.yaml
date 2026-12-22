@@ -2,7 +2,6 @@ packages:
   - "packages/*"
   - "packages/*/test/fixtures/*"
   - "playgrounds/*"
-  - "docs"
 
 catalog:
   oxfmt: 0.83.0
@@ -23,11 +22,16 @@ catalogs:
     vue: 3.5.48
     vue-tsc: 3.4.4
 
+# Patched versions for dev-only transitive dependencies whose parents still pin vulnerable releases.
+overrides:
+  "@mapbox/node-pre-gyp>tar": ^8.0.2
+  "@prisma/config>effect": ^3.22.1
+  "prisma>mysql2": ^3.25.0
+
 allowBuilds:
   "@prisma/engines": false
   esbuild: true
   prisma: false
-  vue-demi: true
 
 peerDependencyRules:
   allowedVersions:
