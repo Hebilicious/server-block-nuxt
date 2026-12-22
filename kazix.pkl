@@ -49,7 +49,6 @@ packages {
     "taze.config.ts"
     "tsconfig.json"
     "turbo.json"
-    "docs/**"
     "playgrounds/**"
     "test/**"
   })

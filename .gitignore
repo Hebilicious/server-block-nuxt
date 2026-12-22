@@ -2,8 +2,6 @@ node_modules
 dist
 .nuxt
 .output
-.vitepress/cache
-.vitepress/dist
 .tmp
 .worktrees
 .moon/cache
