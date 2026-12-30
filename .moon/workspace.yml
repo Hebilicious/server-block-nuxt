@@ -6,7 +6,6 @@ projects:
     server-block-nuxt: "packages/server-block-nuxt"
 defaultProject: app
 telemetry: false
-versionConstraint: ">=2.5.0 <3.0.0"
 
 vcs:
   defaultBranch: main

@@ -9,4 +9,4 @@ node: {}
 pnpm: {}
 
 proto:
-  version: "0.65.0"
+  version: "0.65.3"
